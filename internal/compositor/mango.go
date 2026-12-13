@@ -5,6 +5,12 @@ import "github.com/henriquepw/lazypad/internal/proc"
 type Mango struct{}
 
 func (Mango) Enable(output string) error {
+	// Reapply monitor rules before enabling an output. Mango can retain a stale
+	// disabled state after a TV disconnects or changes power state, and an
+	// enable_monitor dispatch alone may then succeed without activating it.
+	if err := proc.Run("mmsg", "dispatch", "reload_config"); err != nil {
+		return err
+	}
 	return proc.Run("mmsg", "dispatch", "enable_monitor,"+output)
 }
 
